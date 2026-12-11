@@ -13,6 +13,14 @@
         as List<Report>
         ?? new List<Report>();
 
+    var initialPhotos = Model.Photos?
+        .Where(p => !p.IsAfterRepair)
+        .ToList() ?? new List<ReportPhoto>();
+
+    var afterRepairPhotos = Model.Photos?
+        .Where(p => p.IsAfterRepair)
+        .ToList() ?? new List<ReportPhoto>();
+
     bool hasMaintenanceFeedback =
         Model.RecommendedHazardLevel.HasValue ||
         !string.IsNullOrWhiteSpace(Model.VerificationFindings);
@@ -316,30 +324,30 @@
         </form>
     </section>
 
-    <!-- Evidence Photos -->
+    <!-- Initial Evidence Photos -->
     <section class="official-detail-card mt-4">
         <div class="official-card-heading official-card-heading-row">
             <div>
-                <h3>Evidence Photos</h3>
-                <p>Photos submitted as supporting evidence.</p>
+                <h3>Initial Evidence Photos</h3>
+                <p>Photos submitted by the resident with the original report.</p>
             </div>
 
             <span class="official-photo-count">
-                @(Model.Photos?.Count ?? 0) photo(s)
+                @(Model.Photos?.Count(p => !p.IsAfterRepair) ?? 0) photo(s)
             </span>
         </div>
 
-        @if (Model.Photos != null && Model.Photos.Any())
+        @if (initialPhotos.Any())
         {
             <div class="official-evidence-grid">
-                @foreach (var photo in Model.Photos)
+                @foreach (var photo in initialPhotos)
                 {
                     <div class="official-evidence-item">
                         <a href="@Url.Content(photo.FilePath)"
                            target="_blank"
                            rel="noopener noreferrer">
                             <img src="@Url.Content(photo.FilePath)"
-                                 alt="Report evidence photo" />
+                                 alt="Initial report evidence photo" />
                         </a>
 
                         <p>@photo.FileName</p>
@@ -350,8 +358,8 @@
         else
         {
             <div class="official-empty-inline">
-                <strong>No evidence photos</strong>
-                <p>No photos were attached to this report.</p>
+                <strong>No initial evidence photos</strong>
+                <p>No photos were attached to the original report.</p>
             </div>
         }
     </section>
@@ -441,6 +449,155 @@
             </form>
         }
 
+    </section>
+
+    <!-- Repair Completion Review -->
+    <section class="official-detail-card mt-4">
+        <div class="official-card-heading">
+            <h3>Repair Completion Review</h3>
+            <p>Review the maintenance worker's submitted repair details and after-repair evidence.</p>
+        </div>
+
+        @if (Model.CompletionSubmittedAt.HasValue)
+        {
+            <div class="official-feedback-box official-feedback-success">
+                <strong>Repair completion submitted by Maintenance</strong>
+                <p>
+                    Submitted on
+                    @Model.CompletionSubmittedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                </p>
+            </div>
+
+            <div class="official-description">
+                <span class="official-detail-label">Maintenance Completion Notes</span>
+                @if (!string.IsNullOrWhiteSpace(Model.CompletionNotes))
+                {
+                    <p>@Model.CompletionNotes</p>
+                }
+                else
+                {
+                    <p class="official-muted-text">No completion notes were provided.</p>
+                }
+            </div>
+
+            <div class="official-card-heading official-card-heading-row mt-4">
+                <div>
+                    <h4>After-Repair Photos</h4>
+                    <p>Evidence submitted by Maintenance after completing the repair.</p>
+                </div>
+
+                <span class="official-photo-count">
+                    @afterRepairPhotos.Count photo(s)
+                </span>
+            </div>
+
+            @if (afterRepairPhotos.Any())
+            {
+                <div class="official-evidence-grid">
+                    @foreach (var photo in afterRepairPhotos)
+                    {
+                        <div class="official-evidence-item">
+                            <a href="@Url.Content(photo.FilePath)"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                <img src="@Url.Content(photo.FilePath)"
+                                     alt="After-repair evidence photo" />
+                            </a>
+
+                            <p>@photo.FileName</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="official-empty-inline">
+                    No after-repair photos were submitted.
+                </div>
+            }
+
+            @if (Model.Status == ReportStatus.InProgress)
+            {
+                <div class="official-section-divider"></div>
+
+                <div class="official-feedback-box official-feedback-warning">
+                    <strong>Awaiting Official Confirmation</strong>
+                    <p>
+                        Review the completion notes and available photos before confirming
+                        that the reported concern has been resolved.
+                    </p>
+                </div>
+
+                <form asp-controller="Official"
+                      asp-action="ConfirmRepairCompletion"
+                      method="post"
+                      class="official-form mt-4">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="reportId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="resolutionRemarks" class="form-label">
+                            Official Review Remarks (Optional)
+                        </label>
+
+                        <textarea name="remarks"
+                                  id="resolutionRemarks"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="2000"
+                                  placeholder="Add observations or notes about the completed repair."></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="official-primary-button"
+                            onclick="return confirm('Confirm that this repair has been completed and mark the report as Resolved?');">
+                        Confirm Repair Completion
+                    </button>
+                </form>
+            }
+            else if (Model.ResolutionReviewedAt.HasValue)
+            {
+                <div class="official-section-divider"></div>
+
+                <div class="official-feedback-box official-feedback-success">
+                    <strong>Repair Completion Approved</strong>
+                    <p>
+                        Reviewed on
+                        @Model.ResolutionReviewedAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                    </p>
+                </div>
+
+                <div class="official-description">
+                    <span class="official-detail-label">Official Resolution Review Notes</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.ResolutionReviewNotes))
+                    {
+                        <p>@Model.ResolutionReviewNotes</p>
+                    }
+                    else
+                    {
+                        <p class="official-muted-text">No additional review remarks were recorded.</p>
+                    }
+                </div>
+            }
+        }
+        else if (Model.Status == ReportStatus.InProgress)
+        {
+            <div class="official-feedback-box official-feedback-warning">
+                <strong>Awaiting Maintenance Completion Submission</strong>
+                <p>
+                    The report is still In Progress. The repair confirmation action
+                    will appear here after Maintenance submits completion notes.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="official-empty-inline">
+                <p>No repair completion submission has been recorded for this report.</p>
+            </div>
+        }
     </section>
 
     <!-- Tracking History -->

@@ -1047,6 +1047,84 @@ namespace FixTrack.Controllers
         }
 
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmRepairCompletion(
+            int reportId,
+            string? remarks)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null || !user.IsActive)
+                return Forbid();
+
+            var report = await _context.Reports
+                .Include(r => r.StatusLogs)
+                .FirstOrDefaultAsync(r => r.Id == reportId);
+
+            if (report == null)
+                return NotFound();
+
+            if (report.Status != ReportStatus.InProgress)
+            {
+                TempData["ErrorMessage"] =
+                    "Only reports currently In Progress can have their repair completion reviewed.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            if (!report.CompletionSubmittedAt.HasValue ||
+                string.IsNullOrWhiteSpace(report.CompletionNotes))
+            {
+                TempData["ErrorMessage"] =
+                    "Maintenance has not submitted valid repair completion details.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            if (!string.IsNullOrWhiteSpace(remarks) &&
+                remarks.Trim().Length > 2000)
+            {
+                TempData["ErrorMessage"] =
+                    "Review remarks cannot exceed 2,000 characters.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            var now = DateTime.UtcNow;
+
+            report.Status = ReportStatus.Resolved;
+            report.ResolvedAt = now;
+            report.UpdatedAt = now;
+
+            report.ResolutionReviewNotes = string.IsNullOrWhiteSpace(remarks)
+                ? "The official reviewed the maintenance completion submission and confirmed that the concern was resolved."
+                : remarks.Trim();
+
+            report.ResolutionReviewedByUserId = user.Id;
+            report.ResolutionReviewedAt = now;
+
+            report.StatusLogs.Add(new ReportStatusLog
+            {
+                ReportId = report.Id,
+                ChangedByUserId = user.Id,
+                Action = "Repair completion approved",
+                OldValue = ReportStatus.InProgress.ToString(),
+                NewValue = ReportStatus.Resolved.ToString(),
+                Remarks = report.ResolutionReviewNotes,
+                CreatedAt = now
+            });
+
+            await _priorityScoringService.CalculateAsync(report);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Repair completion approved. The report is now marked as Resolved.";
+
+            return RedirectToAction(nameof(Details), new { id = reportId });
+        }
+
+
         // ==========================================
         // HELPER METHODS
         // ==========================================
