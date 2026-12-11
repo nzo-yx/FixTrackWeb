@@ -3,7 +3,58 @@
 @model IEnumerable<Report>
 
 @{
-    ViewData["Title"] = "Review Reports";
+    var selectedStatus = ViewBag.SelectedReportStatus as string ?? "Pending";
+    var reportTitle = ViewBag.ReportStatusTitle as string ?? "Reports Awaiting Review";
+
+    ViewData["Title"] = reportTitle;
+
+    var summaryTitle = selectedStatus switch
+    {
+        "Submitted" => "Submitted Reports",
+        "UnderReview" => "Reports Under Review",
+        "Assigned" => "Assigned Reports",
+        "InProgress" => "Reports In Progress",
+        "Resolved" => "Resolved Reports",
+        _ => "Pending Review Queue"
+    };
+
+    var summaryDescription = selectedStatus switch
+    {
+        "Submitted" => "Reports newly submitted by residents and awaiting official review.",
+        "UnderReview" => "Reports currently being evaluated by an official.",
+        "Assigned" => "Reports assigned to maintenance for field verification or action.",
+        "InProgress" => "Reports where maintenance work is currently underway.",
+        "Resolved" => "Reports marked as completed.",
+        _ => "Reports with Submitted or Under Review status."
+    };
+
+    var emptyTitle = selectedStatus switch
+    {
+        "Submitted" => "No submitted reports",
+        "UnderReview" => "No reports under review",
+        "Assigned" => "No assigned reports",
+        "InProgress" => "No reports in progress",
+        "Resolved" => "No resolved reports",
+        _ => "No reports awaiting review"
+    };
+
+    var emptyDescription = selectedStatus switch
+    {
+        "Submitted" => "New resident submissions will appear here.",
+        "UnderReview" => "Reports moved into review will appear here.",
+        "Assigned" => "Reports assigned for maintenance action will appear here.",
+        "InProgress" => "Reports with ongoing maintenance work will appear here.",
+        "Resolved" => "Completed reports will appear here.",
+        _ => "New resident submissions will appear here."
+    };
+
+    var countLabel = selectedStatus == "Pending"
+        ? "Reports to review"
+        : selectedStatus == "InProgress"
+            ? "Reports in progress"
+            : selectedStatus == "Resolved"
+                ? "Resolved reports"
+                : $"{summaryTitle}";
 
     string GetStatusClass(ReportStatus status)
     {
@@ -26,36 +77,30 @@
 
 <div class="container py-5 official-dashboard">
 
-    <!-- Page Heading -->
     <div class="official-dashboard-heading">
         <div>
             <span class="official-eyebrow">Official Portal</span>
-            <h1>Review Reports</h1>
-            <p>
-                Review newly submitted infrastructure concerns and reports awaiting evaluation.
-            </p>
+            <h1>@reportTitle</h1>
+            <p>@summaryDescription</p>
         </div>
     </div>
 
-    <!-- Pending Review Summary -->
     <div class="official-queue-summary">
         <div>
-            <h2>Pending Review Queue</h2>
-            <p>Reports with Submitted or Under Review status.</p>
+            <h2>@summaryTitle</h2>
+            <p>@summaryDescription</p>
         </div>
 
         <div class="official-queue-count">
             <span class="official-queue-number">@Model.Count()</span>
-            <span class="official-queue-label">Reports to review</span>
+            <span class="official-queue-label">@countLabel</span>
         </div>
     </div>
 
-    <!-- Submitted Reports -->
     <section class="official-reports-card">
-
         <div class="official-reports-heading">
             <div>
-                <h2>Submitted Concerns</h2>
+                <h2>@reportTitle</h2>
                 <p>Latest reports appear at the top.</p>
             </div>
 
@@ -135,17 +180,14 @@
         else
         {
             <div class="official-empty-state">
-                <h3>No reports awaiting review</h3>
-                <p>New resident submissions will appear here.</p>
+                <h3>@emptyTitle</h3>
+                <p>@emptyDescription</p>
             </div>
         }
-
     </section>
 
-    <!-- Back to Dashboard -->
     <div class="official-back-link">
-        <a asp-controller="Official"
-           asp-action="Index">
+        <a asp-controller="Official" asp-action="Index">
             <span aria-hidden="true">&larr;</span> Back to Dashboard
         </a>
     </div>

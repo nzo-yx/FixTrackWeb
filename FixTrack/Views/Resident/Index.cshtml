@@ -1,4 +1,6 @@
-﻿@{
+﻿@model FixTrack.ViewModels.ResidentDashboardViewModel
+
+@{
     ViewData["Title"] = "Resident Dashboard";
 }
 
@@ -11,99 +13,207 @@
 
 <div class="container py-5 resident-dashboard">
 
-    <div class="resident-heading mb-5">
+    <!-- HEADER -->
+    <div class="resident-heading mb-4">
         <span class="resident-eyebrow">RESIDENT PORTAL</span>
-
         <h1 class="mt-2 mb-2">Resident Dashboard</h1>
-
         <p>
             Welcome to FixTrack. Report infrastructure concerns
             and monitor their progress in your community.
         </p>
     </div>
 
-    <div class="row g-4">
+    <!-- QUICK ACTIONS -->
+    <div class="resident-actions mb-5">
+        <a asp-controller="Report"
+           asp-action="Create"
+           class="resident-primary-action">
+            <i class="bi bi-plus-circle"></i>
+            Submit a Report
+        </a>
 
-        <!-- SUBMIT REPORT -->
-        <div class="col-md-6 col-lg-4">
-            <div class="resident-card h-100">
+        <a asp-controller="Report"
+           asp-action="MyReports"
+           class="resident-secondary-action">
+            <i class="bi bi-file-earmark-text"></i>
+            View My Reports
+        </a>
+    </div>
 
-                <div class="resident-card-icon">
-                    <span>＋</span>
-                </div>
-
-                <h5>Submit a Report</h5>
-
-                <p>
-                    Report damaged roads, broken streetlights,
-                    drainage problems, and other infrastructure concerns.
-                </p>
-
-                <a asp-controller="Report"
-                   asp-action="Create"
-                   class="resident-card-link">
-                    Submit a concern
-                    <span>→</span>
-                </a>
-
-            </div>
+    <!-- REPORT STATISTICS -->
+    <div class="resident-section-heading">
+        <div>
+            <span class="resident-eyebrow">YOUR ACTIVITY</span>
+            <h4>Report Overview</h4>
         </div>
+        <span class="resident-updated-label">
+            <i class="bi bi-person-check"></i>
+            Your submissions
+        </span>
+    </div>
 
-        <!-- MY REPORTS -->
-        <div class="col-md-6 col-lg-4">
-            <div class="resident-card h-100">
+    <div class="row g-3 mb-5">
 
-                <div class="resident-card-icon">
-                    <span>▤</span>
+        <div class="col-6 col-lg-3">
+            <div class="resident-stat-card">
+                <div class="resident-stat-top">
+                    <span>Total Reports</span>
+                    <i class="bi bi-files"></i>
                 </div>
-
-                <h5>My Reports</h5>
-
-                <p>
-                    View the infrastructure concerns you have
-                    submitted to your barangay.
-                </p>
-
-                <a asp-controller="Report"
-                   asp-action="MyReports"
-                   class="resident-card-link">
-                    View my reports
-                    <span>→</span>
-                </a>
-
-            </div>
-        </div>
-
-        <!-- TRACK STATUS -->
-        <div class="col-md-6 col-lg-4">
-            <div class="resident-card h-100">
-
-                <div class="resident-card-icon">
-                    <span>◷</span>
+                <div class="resident-stat-number">
+                    @Model.TotalReports
                 </div>
-
-                <h5>Track Report Status</h5>
-
-                <p>
-                    Follow the progress of your submitted concerns
-                    and stay informed about their status.
-                </p>
-
-                <span class="resident-coming-soon">
-                    Coming soon
+                <span class="resident-stat-description">
+                    All your submissions
                 </span>
+            </div>
+        </div>
 
+        <div class="col-6 col-lg-3">
+            <div class="resident-stat-card">
+                <div class="resident-stat-top">
+                    <span>Pending Review</span>
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="resident-stat-number">
+                    @Model.PendingReview
+                </div>
+                <span class="resident-stat-description">
+                    Awaiting action
+                </span>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="resident-stat-card">
+                <div class="resident-stat-top">
+                    <span>In Progress</span>
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div class="resident-stat-number">
+                    @Model.InProgress
+                </div>
+                <span class="resident-stat-description">
+                    Being addressed
+                </span>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="resident-stat-card">
+                <div class="resident-stat-top">
+                    <span>Resolved</span>
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="resident-stat-number">
+                    @Model.Resolved
+                </div>
+                <span class="resident-stat-description">
+                    Successfully addressed
+                </span>
             </div>
         </div>
 
     </div>
 
+    <!-- RECENT REPORTS -->
+    <div class="resident-recent-section">
+
+        <div class="resident-section-heading">
+            <div>
+                <span class="resident-eyebrow">LATEST UPDATES</span>
+                <h4>Recent Reports</h4>
+            </div>
+
+            <a asp-controller="Report"
+               asp-action="MyReports"
+               class="resident-view-all">
+                View all
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        @if (Model.RecentReports != null && Model.RecentReports.Any())
+        {
+            <div class="resident-reports-list">
+
+                @foreach (var report in Model.RecentReports)
+                {
+                    <div class="resident-report-item">
+
+                        <div class="resident-report-icon">
+                            <i class="bi bi-cone-striped"></i>
+                        </div>
+
+                        <div class="resident-report-info">
+                            <h6>
+                                @(report.Category?.Name ?? "Infrastructure Concern")
+                            </h6>
+
+                            <p>
+                                @report.LandmarkOrStreet
+                            </p>
+
+                            <span class="resident-report-date">
+                                <i class="bi bi-calendar3"></i>
+                                @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                            </span>
+                        </div>
+
+                        <div class="resident-report-status">
+                            <span class="resident-status-badge status-@report.Status.ToString().ToLowerInvariant()">
+                                @report.Status
+                            </span>
+
+                            <a asp-controller="Report"
+                               asp-action="Details"
+                               asp-route-id="@report.Id"
+                               class="resident-report-open"
+                               aria-label="View report details">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="resident-empty-state">
+                <div class="resident-empty-icon">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+
+                <h5>No reports yet</h5>
+                <p>
+                    You haven't submitted any infrastructure concerns.
+                    Start by reporting an issue in your community.
+                </p>
+
+                <a asp-controller="Report"
+                   asp-action="Create"
+                   class="resident-primary-action">
+                    <i class="bi bi-plus-circle"></i>
+                    Submit your first report
+                </a>
+            </div>
+        }
+
+    </div>
+
+    <!-- INFORMATION -->
     <div class="resident-info mt-5">
+        <div class="resident-info-icon">
+            <i class="bi bi-lightbulb"></i>
+        </div>
         <div>
             <h5>Help improve your community.</h5>
             <p>
-                Your reports help barangay officials identify
-                infrastructure problems and prioritize repairs.
+                Your reports help barangay officials identify infrastructure
+                problems and prioritize repairs. Keep track of your submissions
+                here as they move through the reporting process.
             </p>
         </div>
     </div>

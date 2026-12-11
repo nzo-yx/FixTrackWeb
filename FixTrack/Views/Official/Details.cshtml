@@ -224,7 +224,96 @@
                 <span class="official-detail-label">Priority Override Reason</span>
                 <p>@Model.OverrideReason</p>
             </div>
+
+            <div class="official-information-grid mt-3">
+                <div class="official-information-item">
+                    <span>Override Applied By</span>
+                    <strong>@(Model.OverrideByUser?.FullName ?? "Official")</strong>
+                </div>
+
+                <div class="official-information-item">
+                    <span>Override Date</span>
+                    <strong>
+                        @(Model.OverrideAt.HasValue
+                            ? Model.OverrideAt.Value.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")
+                            : "Not available")
+                    </strong>
+                </div>
+            </div>
         }
+
+        <div class="official-section-divider"></div>
+
+        <div class="official-card-heading">
+            <h3>Manage Priority Override</h3>
+            <p>
+                Use this only when the calculated priority does not reflect
+                the actual urgency of the concern. A reason is required.
+            </p>
+        </div>
+
+        <form asp-controller="Official"
+              asp-action="SetPriorityOverride"
+              method="post"
+              class="official-form">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="reportId" value="@Model.Id" />
+
+            <div class="mb-3">
+                <label for="overridePriority" class="form-label">
+                    Effective Priority
+                </label>
+
+                <select name="overridePriority"
+                        id="overridePriority"
+                        class="form-select">
+                    <option value=""
+                            selected="@(!Model.OverridePriority.HasValue)">
+                        Use calculated priority (@Model.CalculatedPriority)
+                    </option>
+                    <option value="1"
+                            selected="@(Model.OverridePriority == PriorityLevel.Low)">
+                        Low
+                    </option>
+                    <option value="2"
+                            selected="@(Model.OverridePriority == PriorityLevel.Medium)">
+                        Medium
+                    </option>
+                    <option value="3"
+                            selected="@(Model.OverridePriority == PriorityLevel.High)">
+                        High
+                    </option>
+                    <option value="4"
+                            selected="@(Model.OverridePriority == PriorityLevel.Critical)">
+                        Critical
+                    </option>
+                </select>
+
+                <small class="official-form-help">
+                    Selecting the calculated priority option clears an existing override.
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="priorityOverrideReason" class="form-label">
+                    Reason for Priority Change
+                </label>
+
+                <textarea name="reason"
+                          id="priorityOverrideReason"
+                          class="form-control"
+                          rows="3"
+                          maxlength="1000"
+                          required
+                          placeholder="Explain why this report needs a different effective priority."></textarea>
+            </div>
+
+            <button type="submit" class="official-primary-button">
+                Save Priority
+            </button>
+        </form>
     </section>
 
     <!-- Evidence Photos -->

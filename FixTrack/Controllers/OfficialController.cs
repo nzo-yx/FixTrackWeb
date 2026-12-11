@@ -33,8 +33,8 @@ namespace FixTrack.Controllers
         // OFFICIAL DASHBOARD
         // ==========================================
 
-    
-        
+
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -166,7 +166,7 @@ namespace FixTrack.Controllers
                 .Include(r => r.Photos);
 
             var reports = await reportsQuery
-                .OrderBy(r => r.CreatedAt)
+                .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
             ViewBag.SelectedReportStatus =
@@ -202,6 +202,7 @@ namespace FixTrack.Controllers
             .Include(r => r.Category)
             .Include(r => r.PurokZone)
             .Include(r => r.AssignedToUser)
+            .Include(r => r.OverrideByUser)
             .Include(r => r.DuplicateOfReport)
             .Include(r => r.Photos)
             .Include(r => r.StatusLogs)
@@ -956,6 +957,91 @@ namespace FixTrack.Controllers
 
             TempData["SuccessMessage"] =
                 "The final hazard level has been successfully confirmed.";
+
+            return RedirectToAction(nameof(Details), new { id = reportId });
+        }
+
+
+        // ==========================================
+        // SET OR CLEAR PRIORITY OVERRIDE
+        // ==========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetPriorityOverride(
+            int reportId,
+            PriorityLevel? overridePriority,
+            string? reason)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null || !user.IsActive)
+                return Forbid();
+
+            var report = await _context.Reports
+                .FirstOrDefaultAsync(r => r.Id == reportId);
+
+            if (report == null)
+                return NotFound();
+
+            if (overridePriority.HasValue &&
+                !Enum.IsDefined(typeof(PriorityLevel), overridePriority.Value))
+            {
+                TempData["ErrorMessage"] =
+                    "Please select a valid priority level.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] =
+                    "Please provide a reason for changing the priority.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            if (reason.Trim().Length > 1000)
+            {
+                TempData["ErrorMessage"] =
+                    "The priority change reason cannot exceed 1,000 characters.";
+
+                return RedirectToAction(nameof(Details), new { id = reportId });
+            }
+
+            var now = DateTime.UtcNow;
+            var previousPriority = report.EffectivePriority.ToString();
+            var newPriority = overridePriority?.ToString()
+                ?? report.CalculatedPriority.ToString();
+
+            report.OverridePriority = overridePriority;
+            report.OverrideReason = overridePriority.HasValue
+                ? reason.Trim()
+                : null;
+            report.OverrideByUserId = overridePriority.HasValue
+                ? user.Id
+                : null;
+            report.OverrideAt = overridePriority.HasValue
+                ? now
+                : null;
+            report.UpdatedAt = now;
+
+            AddReviewHistory(
+                report.Id,
+                user.Id,
+                overridePriority.HasValue
+                    ? "Priority manually overridden"
+                    : "Priority override cleared",
+                previousPriority,
+                newPriority,
+                reason.Trim(),
+                now);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = overridePriority.HasValue
+                ? "Priority override successfully saved."
+                : "Priority override successfully cleared. The calculated priority is now effective.";
 
             return RedirectToAction(nameof(Details), new { id = reportId });
         }
