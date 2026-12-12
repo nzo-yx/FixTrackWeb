@@ -1,0 +1,96 @@
+﻿@model FixTrack.ViewModels.AdminCategoryViewModel
+
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+
+
+<div class="admin-dashboard">
+
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">CATEGORY MANAGEMENT</span>
+            <h1>Edit Category</h1>
+            <p>Update the information and availability of this category.</p>
+        </div>
+
+        <a asp-action="Categories" class="admin-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Categories
+        </a>
+    </section>
+
+    <section class="admin-form-card">
+
+        <form asp-action="EditCategory"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="admin-validation-summary"></div>
+
+            <div class="admin-form-group">
+                <label asp-for="Name">Category Name</label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="80" />
+
+                <span asp-validation-for="Name"
+                      class="admin-validation-error"></span>
+            </div>
+
+            <div class="admin-form-group">
+                <label asp-for="Description">Description</label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          maxlength="250"></textarea>
+
+                <span asp-validation-for="Description"
+                      class="admin-validation-error"></span>
+            </div>
+
+            <div class="admin-form-check">
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label">
+                    Category is active
+                </label>
+            </div>
+
+            <div class="admin-form-actions">
+                <a asp-action="Categories"
+                   class="admin-secondary-button">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="admin-primary-button">
+                    <i class="bi bi-check-lg"></i>
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

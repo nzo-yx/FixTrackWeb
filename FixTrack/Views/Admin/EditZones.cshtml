@@ -1,0 +1,94 @@
+﻿@model FixTrack.ViewModels.AdminZoneViewModel
+
+@{
+    ViewData["Title"] = "Edit Purok / Zone";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+<div class="admin-dashboard">
+
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">PUROK / ZONE MANAGEMENT</span>
+            <h1>Edit Purok / Zone</h1>
+            <p>Update the information of this community area.</p>
+        </div>
+
+        <a asp-action="Zones" class="admin-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Zones
+        </a>
+    </section>
+
+    <section class="admin-form-card">
+
+        <form asp-action="EditZone"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="admin-validation-summary"></div>
+
+            <div class="admin-form-group">
+                <label asp-for="Name">Purok / Zone Name</label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="50" />
+
+                <span asp-validation-for="Name"
+                      class="admin-validation-error"></span>
+            </div>
+
+            <div class="admin-form-group">
+                <label asp-for="Description">Description</label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          maxlength="200"></textarea>
+
+                <span asp-validation-for="Description"
+                      class="admin-validation-error"></span>
+            </div>
+
+            <div class="admin-form-check">
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label">
+                    Purok / Zone is active
+                </label>
+            </div>
+
+            <div class="admin-form-actions">
+                <a asp-action="Zones"
+                   class="admin-secondary-button">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="admin-primary-button">
+                    <i class="bi bi-check-lg"></i>
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

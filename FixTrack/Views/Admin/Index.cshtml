@@ -1,48 +1,316 @@
-﻿@{
+﻿@model FixTrack.ViewModels.AdminDashboardViewModel
+
+@{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container py-5">
-    <h1 class="mb-2">Admin Dashboard</h1>
-    <p class="text-secondary mb-4">
-        Manage FixTrack accounts and the system's configurable information.
-    </p>
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
 
-    <div class="row g-4">
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5>User Management</h5>
-                    <p class="text-secondary">
-                        Manage resident, official, and maintenance accounts.
-                    </p>
-                    <span class="badge text-bg-secondary">Coming soon</span>
+
+
+<div class="admin-dashboard">
+
+    <!-- PAGE HEADER -->
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">SYSTEM ADMINISTRATION</span>
+            <h1>Admin Dashboard</h1>
+            <p>
+                Monitor FixTrack activity, accounts, and community reports.
+            </p>
+        </div>
+
+        <div class="admin-date">
+            <i class="bi bi-calendar3"></i>
+            @DateTime.Now.ToString("MMMM dd, yyyy")
+        </div>
+    </section>
+
+    <!-- REPORT OVERVIEW -->
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">REPORT MONITORING</span>
+                <h2>Reports Overview</h2>
+            </div>
+            <span class="admin-section-caption">
+                System-wide report activity
+            </span>
+        </div>
+
+        <div class="admin-stats-grid">
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon blue">
+                    <i class="bi bi-clipboard-data"></i>
                 </div>
+                <div>
+                    <span>Total Reports</span>
+                    <strong>@Model.TotalReports</strong>
+                </div>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon orange">
+                    <i class="bi bi-send"></i>
+                </div>
+                <div>
+                    <span>Submitted</span>
+                    <strong>@Model.SubmittedReports</strong>
+                </div>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon purple">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div>
+                    <span>Under Review</span>
+                    <strong>@Model.UnderReviewReports</strong>
+                </div>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon cyan">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                    <span>Assigned</span>
+                    <strong>@Model.AssignedReports</strong>
+                </div>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon amber">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <span>In Progress</span>
+                    <strong>@Model.InProgressReports</strong>
+                </div>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <span>Resolved</span>
+                    <strong>@Model.ResolvedReports</strong>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ACCOUNT OVERVIEW -->
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">ACCOUNT MANAGEMENT</span>
+                <h2>Registered Accounts</h2>
+            </div>
+            <span class="admin-section-caption">
+                User distribution by role
+            </span>
+        </div>
+
+        <div class="admin-account-grid">
+
+            <article class="admin-account-card">
+                <div class="admin-account-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <span>Residents</span>
+                    <strong>@Model.TotalResidents</strong>
+                </div>
+            </article>
+
+            <article class="admin-account-card">
+                <div class="admin-account-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <span>Officials</span>
+                    <strong>@Model.TotalOfficials</strong>
+                </div>
+            </article>
+
+            <article class="admin-account-card">
+                <div class="admin-account-icon">
+                    <i class="bi bi-wrench-adjustable"></i>
+                </div>
+                <div>
+                    <span>Maintenance</span>
+                    <strong>@Model.TotalMaintenance</strong>
+                </div>
+            </article>
+
+            <article class="admin-account-card">
+                <div class="admin-account-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <div>
+                    <span>Administrators</span>
+                    <strong>@Model.TotalAdmins</strong>
+                </div>
+            </article>
+
+        </div>
+
+        <div class="admin-account-summary">
+            <div>
+                <span class="summary-dot active"></span>
+                <span>Active Accounts</span>
+                <strong>@Model.ActiveUsers</strong>
+            </div>
+
+            <div>
+                <span class="summary-dot inactive"></span>
+                <span>Inactive Accounts</span>
+                <strong>@Model.InactiveUsers</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- SYSTEM MANAGEMENT -->
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">SYSTEM CONFIGURATION</span>
+                <h2>System Management</h2>
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5>Category Management</h5>
-                    <p class="text-secondary">
-                        Manage the infrastructure concern categories.
-                    </p>
-                    <span class="badge text-bg-secondary">Coming soon</span>
+        <div class="admin-management-grid">
+
+            <a asp-controller="Admin"
+               asp-action="Users"
+               class="admin-management-card">
+                <div class="management-icon blue">
+                    <i class="bi bi-people"></i>
                 </div>
+                <div>
+                    <h3>User Management</h3>
+                    <p>View and manage registered accounts.</p>
+                </div>
+                <i class="bi bi-arrow-up-right management-arrow"></i>
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Categories"
+               class="admin-management-card">
+                <div class="management-icon mint">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <div>
+                    <h3>Category Management</h3>
+                    <p>Maintain infrastructure report categories.</p>
+                    <small>
+                        @Model.ActiveCategories active of
+                        @Model.TotalCategories categories
+                    </small>
+                </div>
+                <i class="bi bi-arrow-up-right management-arrow"></i>
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Zones"
+               class="admin-management-card">
+                <div class="management-icon purple">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <div>
+                    <h3>Purok / Zone Management</h3>
+                    <p>Manage registered community areas.</p>
+                    <small>
+                        @Model.ActivePurokZones active of
+                        @Model.TotalPurokZones zones
+                    </small>
+                </div>
+                <i class="bi bi-arrow-up-right management-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- RECENT REPORTS -->
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">LATEST ACTIVITY</span>
+                <h2>Recent Reports</h2>
             </div>
+
+            <span class="admin-section-caption">
+                Latest six submissions
+            </span>
         </div>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h5>Zone Management</h5>
-                    <p class="text-secondary">
-                        Configure the available purok or zone locations.
-                    </p>
-                    <span class="badge text-bg-secondary">Coming soon</span>
+        <div class="admin-table-wrapper">
+
+            @if (Model.RecentReports.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tracking Number</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Date Submitted</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var report in Model.RecentReports)
+                            {
+                                <tr>
+                                    <td class="tracking-number">
+                                        @report.TrackingNumber
+                                    </td>
+                                    <td>@report.CategoryName</td>
+                                    <td>@report.LandmarkOrStreet</td>
+                                    <td>
+                                        <span class="admin-status status-@report.Status.ToLowerInvariant()">
+                                            @report.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Official"
+                                           asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="admin-view-link"
+                                           title="View report">
+                                            <i class="bi bi-arrow-up-right"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            }
+            else
+            {
+                <div class="admin-empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h3>No reports yet</h3>
+                    <p>Reports submitted by residents will appear here.</p>
+                </div>
+            }
+
         </div>
-    </div>
+    </section>
+
 </div>

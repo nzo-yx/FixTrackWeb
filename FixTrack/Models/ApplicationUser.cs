@@ -46,7 +46,6 @@ namespace FixTrack.Models
                 return $"{FirstName} {MiddleInitial} {LastName}".Trim();
             }
 
-
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
@@ -85,10 +84,17 @@ namespace FixTrack.Models
 
 
         // ==========================================
-        // LOCATION INFORMATION
+        // PERSONNEL INFORMATION
         // ==========================================
 
+        [StringLength(80)]
+        [Display(Name = "Department")]
+        public string? Department { get; set; }
 
+
+        // ==========================================
+        // LOCATION INFORMATION
+        // ==========================================
 
         public int? PurokZoneId { get; set; }
 
@@ -99,8 +105,6 @@ namespace FixTrack.Models
         // ACCOUNT MANAGEMENT
         // ==========================================
 
-
-
         public bool IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -110,16 +114,11 @@ namespace FixTrack.Models
         // REPORT RELATIONSHIPS
         // ==========================================
 
-
         public ICollection<Report> SubmittedReports { get; set; }
             = new List<Report>();
 
-
-
         public ICollection<Report> AssignedReports { get; set; }
             = new List<Report>();
-
-
 
         public ICollection<ReportStatusLog> StatusLogs { get; set; }
             = new List<ReportStatusLog>();

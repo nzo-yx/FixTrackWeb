@@ -1,0 +1,139 @@
+﻿@model IEnumerable<FixTrack.Models.Category>
+
+@{
+    ViewData["Title"] = "Category Management";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+
+
+<div class="admin-dashboard">
+
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">SYSTEM CONFIGURATION</span>
+            <h1>Category Management</h1>
+            <p>Manage the types of infrastructure concerns residents can report.</p>
+        </div>
+
+        <a asp-action="Index" class="admin-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+        </a>
+    </section>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="admin-alert success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="admin-alert error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="admin-section">
+
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">REPORT CLASSIFICATION</span>
+                <h2>Report Categories</h2>
+            </div>
+
+            <a asp-action="CreateCategory"
+               class="admin-primary-button">
+                <i class="bi bi-plus-lg"></i>
+                Add Category
+            </a>
+        </div>
+
+        <div class="admin-table-wrapper">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category Name</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                <tr>
+                                    <td class="tracking-number">
+                                        @category.Name
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(category.Description)
+                                            ? "No description"
+                                            : category.Description)
+                                    </td>
+
+                                    <td>
+                                        <span class="admin-account-status @(category.IsActive ? "active" : "inactive")">
+                                            @(category.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="admin-category-actions">
+
+                                            <a asp-action="EditCategory"
+                                               asp-route-id="@category.Id"
+                                               class="admin-edit-button">
+                                                <i class="bi bi-pencil"></i>
+                                                Edit
+                                            </a>
+
+                                            <form asp-action="ToggleCategoryStatus"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@category.Id" />
+
+                                                <button type="submit"
+                                                        class="admin-action-button @(category.IsActive ? "deactivate" : "activate")">
+
+                                                    @(category.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="admin-empty-state">
+                    <i class="bi bi-tags"></i>
+                    <h3>No categories found</h3>
+                    <p>Create your first report category to get started.</p>
+                </div>
+            }
+
+        </div>
+    </section>
+</div>

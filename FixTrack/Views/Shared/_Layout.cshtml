@@ -212,6 +212,37 @@
                                 </a>
                             </li>
 
+                            <!-- ADMIN NAVIGATION -->
+                            @if (isAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Admin" && currentAction == "Users" ? "active" : "")"
+                                       asp-controller="Admin"
+                                       asp-action="Users">
+                                        <i class="bi bi-people me-1"></i>
+                                        Users
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Admin" && (currentAction == "Categories" || currentAction == "CreateCategory" || currentAction == "EditCategory") ? "active" : "")"
+                                       asp-controller="Admin"
+                                       asp-action="Categories">
+                                        <i class="bi bi-tags me-1"></i>
+                                        Categories
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Admin" && (currentAction == "Zones" || currentAction == "CreateZone" || currentAction == "EditZone") ? "active" : "")"
+                                       asp-controller="Admin"
+                                       asp-action="Zones">
+                                        <i class="bi bi-geo-alt me-1"></i>
+                                        Purok / Zones
+                                    </a>
+                                </li>
+                            }
+
                             <!-- RESIDENT NAVIGATION -->
                             @if (isResident)
                             {

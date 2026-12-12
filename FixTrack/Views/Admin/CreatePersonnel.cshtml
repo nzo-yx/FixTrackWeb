@@ -1,0 +1,254 @@
+﻿@model FixTrack.ViewModels.AdminCreatePersonnelViewModel
+
+@{
+    ViewData["Title"] = "Create Personnel Account";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+    <style>
+        /* Department helper text: keep it below the dropdown, never overlapping it. */
+        .department-help-text {
+            display: block;
+            position: static;
+            width: auto;
+            margin: 8px 0 0;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            color: var(--bs-secondary-color, #9aa8b8);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        [data-theme="dark"] .department-help-text {
+            color: #aebdce;
+        }
+    </style>
+}
+
+<div class="admin-dashboard">
+
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">ACCOUNT MANAGEMENT</span>
+            <h1>Create Personnel Account</h1>
+            <p>Create an account for a Barangay Official or Maintenance Personnel.</p>
+        </div>
+
+        <a asp-action="Users" class="admin-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Users
+        </a>
+    </section>
+
+    <section class="admin-form-card admin-personnel-form">
+
+        <form asp-action="CreatePersonnel" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="admin-validation-summary"></div>
+
+            <div class="admin-form-section-title">
+                <i class="bi bi-person-badge"></i>
+                Personnel Information
+            </div>
+
+            <div class="admin-personnel-grid">
+
+                <div class="admin-form-group">
+                    <label asp-for="FirstName">First Name</label>
+                    <input asp-for="FirstName"
+                           class="form-control"
+                           maxlength="50"
+                           placeholder="Enter first name" />
+                    <span asp-validation-for="FirstName"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="MiddleInitial">
+                        Middle Initial <span class="optional-label">Optional</span>
+                    </label>
+                    <input asp-for="MiddleInitial"
+                           class="form-control"
+                           maxlength="5"
+                           placeholder="e.g. A." />
+                    <span asp-validation-for="MiddleInitial"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="LastName">Last Name</label>
+                    <input asp-for="LastName"
+                           class="form-control"
+                           maxlength="50"
+                           placeholder="Enter last name" />
+                    <span asp-validation-for="LastName"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control"
+                           placeholder="personnel@example.com" />
+                    <span asp-validation-for="Email"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="ContactNumber">
+                        Contact Number <span class="optional-label">Optional</span>
+                    </label>
+                    <input asp-for="ContactNumber"
+                           type="tel"
+                           class="form-control"
+                           placeholder="09XXXXXXXXX" />
+                    <span asp-validation-for="ContactNumber"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="PurokZoneId">
+                        Purok / Zone <span class="optional-label">Optional</span>
+                    </label>
+
+                    <select asp-for="PurokZoneId"
+                            asp-items="Model.PurokZones"
+                            class="form-select">
+                        <option value="">No assigned zone</option>
+                    </select>
+
+                    <span asp-validation-for="PurokZoneId"
+                          class="admin-validation-error"></span>
+                </div>
+
+            </div>
+
+            <div class="admin-form-divider"></div>
+
+            <div class="admin-form-section-title">
+                <i class="bi bi-shield-check"></i>
+                Account Permissions
+            </div>
+
+            <div class="admin-form-group">
+                <label asp-for="Role">Account Role</label>
+
+                <select asp-for="Role" class="form-select" id="Role">
+                    <option value="">Select personnel role</option>
+                    <option value="Official">Barangay Official</option>
+                    <option value="Maintenance">Maintenance Personnel</option>
+                </select>
+
+                <span asp-validation-for="Role"
+                      class="admin-validation-error"></span>
+            </div>
+
+            <div class="admin-form-group"
+                 id="departmentGroup"
+                 hidden>
+                <label asp-for="Department">
+                    Department <span class="text-danger">*</span>
+                </label>
+
+                <select asp-for="Department"
+                        asp-items="Model.Departments"
+                        class="form-select"
+                        id="Department">
+                    <option value="">Select maintenance department</option>
+                </select>
+
+                <span asp-validation-for="Department"
+                      class="admin-validation-error"></span>
+                <small class="department-help-text">
+                    Select the maintenance personnel's area of responsibility.
+                </small>
+            </div>
+
+            <div class="admin-form-divider"></div>
+
+            <div class="admin-form-section-title">
+                <i class="bi bi-lock"></i>
+                Login Credentials
+            </div>
+
+            <div class="admin-personnel-grid">
+
+                <div class="admin-form-group">
+                    <label asp-for="Password">Temporary Password</label>
+                    <input asp-for="Password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           placeholder="Enter temporary password" />
+                    <span asp-validation-for="Password"
+                          class="admin-validation-error"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <input asp-for="ConfirmPassword"
+                           class="form-control"
+                           autocomplete="new-password"
+                           placeholder="Confirm temporary password" />
+                    <span asp-validation-for="ConfirmPassword"
+                          class="admin-validation-error"></span>
+                </div>
+
+            </div>
+
+            <p class="admin-form-help">
+                The account will be activated immediately after successful creation.
+                Provide the login credentials securely to the personnel.
+            </p>
+
+            <div class="admin-form-actions">
+                <a asp-action="Users" class="admin-secondary-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="admin-primary-button">
+                    <i class="bi bi-person-plus"></i>
+                    Create Account
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const roleSelect = document.getElementById("Role");
+            const departmentGroup = document.getElementById("departmentGroup");
+            const departmentSelect = document.getElementById("Department");
+
+            function updateDepartmentVisibility() {
+                const isMaintenance = roleSelect.value === "Maintenance";
+
+                departmentGroup.hidden = !isMaintenance;
+                departmentSelect.required = isMaintenance;
+
+                if (!isMaintenance) {
+                    departmentSelect.value = "";
+                }
+            }
+
+            roleSelect.addEventListener("change", updateDepartmentVisibility);
+            updateDepartmentVisibility();
+        });
+    </script>
+}

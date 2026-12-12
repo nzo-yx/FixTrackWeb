@@ -1,0 +1,137 @@
+﻿@model IEnumerable<FixTrack.Models.PurokZone>
+
+@{
+    ViewData["Title"] = "Purok / Zone Management";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+<div class="admin-dashboard">
+
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">SYSTEM CONFIGURATION</span>
+            <h1>Purok / Zone Management</h1>
+            <p>Manage the community areas registered in FixTrack.</p>
+        </div>
+
+        <a asp-action="Index" class="admin-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+        </a>
+    </section>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="admin-alert success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="admin-alert error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="admin-section">
+
+        <div class="admin-section-heading">
+            <div>
+                <span class="admin-eyebrow">COMMUNITY AREAS</span>
+                <h2>Registered Purok / Zones</h2>
+            </div>
+
+            <a asp-action="CreateZone"
+               class="admin-primary-button">
+                <i class="bi bi-plus-lg"></i>
+                Add Purok / Zone
+            </a>
+        </div>
+
+        <div class="admin-table-wrapper">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Purok / Zone Name</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var zone in Model)
+                            {
+                                <tr>
+                                    <td class="tracking-number">
+                                        @zone.Name
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(zone.Description)
+                                            ? "No description"
+                                            : zone.Description)
+                                    </td>
+
+                                    <td>
+                                        <span class="admin-account-status @(zone.IsActive ? "active" : "inactive")">
+                                            @(zone.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="admin-category-actions">
+
+                                            <a asp-action="EditZone"
+                                               asp-route-id="@zone.Id"
+                                               class="admin-edit-button">
+                                                <i class="bi bi-pencil"></i>
+                                                Edit
+                                            </a>
+
+                                            <form asp-action="ToggleZoneStatus"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@zone.Id" />
+
+                                                <button type="submit"
+                                                        class="admin-action-button @(zone.IsActive ? "deactivate" : "activate")">
+                                                    @(zone.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="admin-empty-state">
+                    <i class="bi bi-geo-alt"></i>
+                    <h3>No Purok / Zones found</h3>
+                    <p>Add a community area to get started.</p>
+                </div>
+            }
+
+        </div>
+    </section>
+</div>
+

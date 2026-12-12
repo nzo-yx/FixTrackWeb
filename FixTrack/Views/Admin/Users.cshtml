@@ -1,0 +1,384 @@
+﻿@model IEnumerable<FixTrack.ViewModels.AdminUserViewModel>
+
+@{
+    ViewData["Title"] = "User Management";
+
+    var selectedRole = ViewBag.SelectedRole as string ?? "";
+
+    var roles = new[]
+    {
+        "Resident",
+        "Official",
+        "Maintenance",
+        "Admin"
+    };
+
+    var users = Model?.ToList() ?? new List<FixTrack.ViewModels.AdminUserViewModel>();
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+<div class="admin-dashboard">
+
+    <!-- PAGE HEADER -->
+    <section class="admin-page-header">
+        <div>
+            <span class="admin-eyebrow">ADMINISTRATION</span>
+            <h1>User Management</h1>
+            <p>Manage resident accounts, officials, and maintenance personnel.</p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="CreatePersonnel"
+           class="admin-primary-button">
+            <i class="bi bi-person-plus"></i>
+            Create Personnel Account
+        </a>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- USER SUMMARY -->
+    <section class="admin-stats-grid">
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <span class="admin-stat-label">Total Accounts</span>
+                <h3>@users.Count</h3>
+            </div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div>
+                <span class="admin-stat-label">Active Accounts</span>
+                <h3>@users.Count(u => u.IsActive)</h3>
+            </div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">
+                <i class="bi bi-person-x"></i>
+            </div>
+            <div>
+                <span class="admin-stat-label">Inactive Accounts</span>
+                <h3>@users.Count(u => !u.IsActive)</h3>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- USER TABLE CARD -->
+    <section class="admin-content-card">
+
+        <div class="admin-content-header">
+            <div>
+                <h2>Registered Users</h2>
+                <p>View and manage accounts registered in FixTrack.</p>
+            </div>
+
+            <span class="admin-count-badge">
+                @users.Count account(s)
+            </span>
+        </div>
+
+        <!-- ROLE FILTER -->
+        <form asp-controller="Admin"
+              asp-action="Users"
+              method="get"
+              class="admin-user-filter">
+
+            <div class="admin-filter-control">
+                <label for="role">Filter by Role</label>
+
+                <select id="role"
+                        name="role"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                    <option value="">All Roles</option>
+
+                    @foreach (var role in roles)
+                    {
+                        if (selectedRole == role)
+                        {
+                            <option value="@role" selected>
+                                @role
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@role">
+                                @role
+                            </option>
+                        }
+                    }
+
+                </select>
+            </div>
+
+            <noscript>
+                <button type="submit"
+                        class="admin-secondary-button">
+                    Apply Filter
+                </button>
+            </noscript>
+
+            @if (!string.IsNullOrWhiteSpace(selectedRole))
+            {
+                <a asp-action="Users"
+                   class="admin-clear-filter">
+                    <i class="bi bi-x-circle"></i>
+                    Clear Filter
+                </a>
+            }
+
+        </form>
+
+        <!-- TABLE -->
+        <div class="table-responsive admin-table-wrapper">
+
+            <table class="table admin-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>USER</th>
+                        <th>EMAIL ADDRESS</th>
+                        <th>ROLE</th>
+                        <th>DEPARTMENT</th>
+                        <th>CONTACT NUMBER</th>
+                        <th>DATE CREATED</th>
+                        <th>STATUS</th>
+                        <th class="text-end">ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (users.Any())
+                    {
+                        @foreach (var user in users)
+                        {
+                            <tr>
+
+                                <!-- USER -->
+                                <td>
+                                    <div class="admin-user-cell">
+
+                                        <div class="admin-user-avatar">
+                                            @{
+                                                var initials = string.Join(
+                                                    "",
+                                                    (user.FullName ?? "")
+                                                        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                                        .Take(2)
+                                                        .Select(n => n[0].ToString().ToUpper())
+                                                );
+                                            }
+
+                                            @(!string.IsNullOrWhiteSpace(initials)
+                                                ? initials
+                                                : "?")
+                                        </div>
+
+                                        <div class="admin-user-details">
+                                            <strong>@user.FullName</strong>
+                                            <span>FixTrack Account</span>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <!-- EMAIL -->
+                                <td>
+                                    <span class="admin-user-email">
+                                        @user.Email
+                                    </span>
+                                </td>
+
+                                <!-- ROLE -->
+                                <td>
+                                    @{
+                                        var roleClass = user.Role switch
+                                        {
+                                            "Admin" => "admin-role-admin",
+                                            "Official" => "admin-role-official",
+                                            "Maintenance" => "admin-role-maintenance",
+                                            _ => "admin-role-resident"
+                                        };
+
+                                        var roleIcon = user.Role switch
+                                        {
+                                            "Admin" => "bi-shield-lock",
+                                            "Official" => "bi-person-badge",
+                                            "Maintenance" => "bi-tools",
+                                            _ => "bi-person"
+                                        };
+
+                                        var roleLabel = user.Role switch
+                                        {
+                                            "Official" => "Barangay Official",
+                                            "Maintenance" => "Maintenance",
+                                            _ => user.Role
+                                        };
+                                    }
+
+                                    <span class="admin-role-badge @roleClass">
+                                        <i class="bi @roleIcon"></i>
+                                        @roleLabel
+                                    </span>
+                                </td>
+
+                                <!-- DEPARTMENT -->
+                                <td>
+                                    @if (user.Role == "Maintenance" &&
+                                         !string.IsNullOrWhiteSpace(user.Department))
+                                    {
+                                        <span>@user.Department</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+
+                                <!-- CONTACT -->
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(user.ContactNumber)
+                                        ? "—"
+                                        : user.ContactNumber)
+                                </td>
+
+                                <!-- CREATED -->
+                                <td>
+                                    <span class="admin-date">
+                                        @user.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                    </span>
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="admin-status-badge active">
+                                            <span class="status-dot"></span>
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-status-badge inactive">
+                                            <span class="status-dot"></span>
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- ACTION -->
+                                <td class="text-end">
+
+                                    <form asp-controller="Admin"
+                                          asp-action="ToggleUserStatus"
+                                          method="post"
+                                          class="d-inline">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@user.Id" />
+
+                                        @if (user.IsActive)
+                                        {
+                                            <button type="submit"
+                                                    class="admin-action-button deactivate"
+                                                    onclick="return confirm('Are you sure you want to deactivate this account?');">
+                                                <i class="bi bi-person-x"></i>
+                                                Deactivate
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="admin-action-button activate"
+                                                    onclick="return confirm('Are you sure you want to activate this account?');">
+                                                <i class="bi bi-person-check"></i>
+                                                Activate
+                                            </button>
+                                        }
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="admin-empty-state">
+                                    <i class="bi bi-people"></i>
+                                    <h3>No users found</h3>
+                                    <p>
+                                        There are no accounts matching the selected filter.
+                                    </p>
+
+                                    @if (!string.IsNullOrWhiteSpace(selectedRole))
+                                    {
+                                        <a asp-action="Users"
+                                           class="admin-secondary-button">
+                                            View All Users
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
