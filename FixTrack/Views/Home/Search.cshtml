@@ -1,7 +1,36 @@
-﻿@model FixTrack.ViewModels.PublicReportSearchViewModel
+﻿@using FixTrack.Models.Enums
+@model FixTrack.ViewModels.PublicReportSearchViewModel
 
 @{
     ViewData["Title"] = "Explore Reports";
+
+    string GetStatusClass(string status)
+    {
+        return status switch
+        {
+            "Submitted" => "status-submitted",
+            "UnderReview" => "status-under-review",
+            "Assigned" => "status-assigned",
+            "InProgress" => "status-in-progress",
+            "Resolved" => "status-resolved",
+            _ => "status-submitted"
+        };
+    }
+
+    string GetStatusLabel(string status)
+    {
+        return status switch
+        {
+            "UnderReview" => "Under Review",
+            "InProgress" => "In Progress",
+            _ => status
+        };
+    }
+
+    string GetPriorityLabel(PriorityLevel priority)
+    {
+        return priority.ToString();
+    }
 }
 
 @section Styles {
@@ -134,26 +163,10 @@
 
                     @foreach (var report in Model.Reports)
                     {
-                        var statusClass = report.StatusLabel switch
-                        {
-                            "Submitted" => "status-submitted",
-                            "UnderReview" => "status-under-review",
-                            "Assigned" => "status-assigned",
-                            "InProgress" => "status-in-progress",
-                            "Resolved" => "status-resolved",
-                            _ => "status-submitted"
-                        };
-
-                        var statusLabel = report.StatusLabel switch
-                        {
-                            "UnderReview" => "Under Review",
-                            "InProgress" => "In Progress",
-                            _ => report.StatusLabel
-                        };
-
                         <article class="public-report-card">
                             <div class="card-body">
 
+                                <!-- TRACKING NUMBER AND STATUS -->
                                 <div class="public-report-top">
 
                                     <div class="public-report-reference">
@@ -161,57 +174,41 @@
                                         <strong>@report.TrackingNumber</strong>
                                     </div>
 
-                                    <span class="report-status-badge @statusClass">
-                                        @statusLabel
+                                    <span class="report-status-badge @GetStatusClass(report.StatusLabel)">
+                                        @GetStatusLabel(report.StatusLabel)
                                     </span>
 
                                 </div>
 
+                                <!-- CATEGORY -->
                                 <h3 class="public-report-category">
                                     @report.CategoryName
                                 </h3>
 
-                                <p class="public-report-description">
-                                    @report.Description
-                                </p>
-
+                                <!-- ONLY PUBLIC REPORT INFORMATION -->
                                 <div class="public-report-details">
 
                                     <div class="public-report-detail">
                                         <span class="public-report-detail-label">
                                             <i class="bi bi-geo-alt me-1"></i>
-                                            LOCATION
+                                            PUROK
                                         </span>
 
                                         <span class="public-report-detail-value">
-                                            @report.LandmarkOrStreet
-
-                                            @if (!string.IsNullOrWhiteSpace(report.PurokZoneName))
-                                            {
-                                                <span> · @report.PurokZoneName</span>
-                                            }
+                                            @(string.IsNullOrWhiteSpace(report.PurokZoneName)
+                                                ? "Not specified"
+                                                : report.PurokZoneName)
                                         </span>
                                     </div>
 
                                     <div class="public-report-detail">
                                         <span class="public-report-detail-label">
-                                            <i class="bi bi-exclamation-circle me-1"></i>
-                                            HAZARD LEVEL
+                                            <i class="bi bi-speedometer2 me-1"></i>
+                                            PRIORITY LEVEL
                                         </span>
 
                                         <span class="public-report-detail-value">
-                                            @report.HazardLevelLabel
-                                        </span>
-                                    </div>
-
-                                    <div class="public-report-detail">
-                                        <span class="public-report-detail-label">
-                                            <i class="bi bi-calendar3 me-1"></i>
-                                            DATE REPORTED
-                                        </span>
-
-                                        <span class="public-report-detail-value">
-                                            @report.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                            @GetPriorityLabel(report.PriorityLevel)
                                         </span>
                                     </div>
 

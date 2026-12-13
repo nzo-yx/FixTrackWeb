@@ -3,6 +3,7 @@ using FixTrack.Data;
 using FixTrack.Models;
 using FixTrack.Models.Enums;
 using FixTrack.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,12 @@ namespace FixTrack.Controllers
             return View();
         }
 
+        // ==========================================
+        // PUBLIC REPORT SEARCH
+        // Accessible without logging in
+        // ==========================================
+
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Search(
             string? searchTerm,
@@ -59,12 +66,14 @@ namespace FixTrack.Controllers
 
             if (categoryId.HasValue)
             {
-                query = query.Where(r => r.CategoryId == categoryId.Value);
+                query = query.Where(r =>
+                    r.CategoryId == categoryId.Value);
             }
 
             if (purokZoneId.HasValue)
             {
-                query = query.Where(r => r.PurokZoneId == purokZoneId.Value);
+                query = query.Where(r =>
+                    r.PurokZoneId == purokZoneId.Value);
             }
 
             if (hazardLevelFilter.HasValue)
@@ -78,15 +87,19 @@ namespace FixTrack.Controllers
                 .Select(r => new PublicReportItemViewModel
                 {
                     TrackingNumber = r.TrackingNumber,
+
                     CategoryName = r.Category.Name,
+
                     PurokZoneName = r.PurokZone != null
                         ? r.PurokZone.Name
                         : null,
-                    LandmarkOrStreet = r.LandmarkOrStreet,
-                    Description = r.Description,
-                    HazardLevelLabel = GetHazardLevelLabel(r.HazardLevel),
-                    StatusLabel = r.Status.ToString(),
-                    CreatedAt = r.CreatedAt
+
+                    // Use official override when available.
+                    // Otherwise, use the calculated priority.
+                    PriorityLevel =
+                        r.OverridePriority ?? r.CalculatedPriority,
+
+                    StatusLabel = r.Status.ToString()
                 })
                 .ToListAsync();
 

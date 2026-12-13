@@ -47,20 +47,105 @@ namespace FixTrack.Controllers
         // ==========================================
 
         [HttpGet]
-        public async Task<IActionResult> MyReports()
+        public async Task<IActionResult> MyReports(
+            string? search,
+            string? status,
+            int? categoryId,
+            string? sortOrder)
         {
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
                 return Forbid();
 
-            var reports = await _context.Reports
+            // Always limit the query to the signed-in resident's reports.
+            var query = _context.Reports
                 .AsNoTracking()
-                .Where(r => r.ResidentId == user.Id)
+                .Where(r => r.ResidentId == user.Id);
+
+            var totalReportCount = await query.CountAsync();
+
+            // Search tracking number, category, location, and description.
+            search = search?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(r =>
+                    r.TrackingNumber.Contains(search) ||
+                    r.Category.Name.Contains(search) ||
+                    r.LandmarkOrStreet.Contains(search) ||
+                    r.Description.Contains(search));
+            }
+
+            // Apply a valid status filter.
+            ReportStatus? selectedStatus = null;
+
+            if (!string.IsNullOrWhiteSpace(status) &&
+                Enum.TryParse<ReportStatus>(status, true, out var parsedStatus) &&
+                Enum.IsDefined(typeof(ReportStatus), parsedStatus))
+            {
+                selectedStatus = parsedStatus;
+                query = query.Where(r => r.Status == parsedStatus);
+            }
+
+            // Apply category filter.
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(r => r.CategoryId == categoryId.Value);
+            }
+            else
+            {
+                categoryId = null;
+            }
+
+            // Apply sorting. Newest first is the default.
+            sortOrder = sortOrder?.ToLowerInvariant();
+
+            if (sortOrder is not ("oldest" or "category" or "status"))
+                sortOrder = "newest";
+
+            query = sortOrder switch
+            {
+                "oldest" => query
+                    .OrderBy(r => r.CreatedAt)
+                    .ThenBy(r => r.Id),
+
+                "category" => query
+                    .OrderBy(r => r.Category.Name)
+                    .ThenByDescending(r => r.CreatedAt),
+
+                "status" => query
+                    .OrderBy(r => r.Status)
+                    .ThenByDescending(r => r.CreatedAt),
+
+                _ => query
+                    .OrderByDescending(r => r.CreatedAt)
+                    .ThenByDescending(r => r.Id)
+            };
+
+            var reports = await query
                 .Include(r => r.Category)
                 .Include(r => r.PurokZone)
-                .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
+
+            // Supply category options and selected filters to the view.
+            ViewBag.Categories = await _context.Categories
+                .AsNoTracking()
+                .OrderBy(c => c.Name)
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name
+                })
+                .ToListAsync();
+
+            ViewBag.Search = search ?? string.Empty;
+            ViewBag.SelectedStatus = selectedStatus?.ToString() ?? string.Empty;
+            ViewBag.SelectedCategoryId = categoryId;
+            ViewBag.SortOrder = string.IsNullOrWhiteSpace(sortOrder)
+                ? "newest"
+                : sortOrder;
+            ViewBag.TotalReportCount = totalReportCount;
 
             return View(reports);
         }

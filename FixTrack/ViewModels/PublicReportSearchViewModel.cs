@@ -35,14 +35,8 @@ namespace FixTrack.ViewModels
 
         public string? PurokZoneName { get; set; }
 
-        public string LandmarkOrStreet { get; set; } = string.Empty;
-
-        public string Description { get; set; } = string.Empty;
-
-        public string HazardLevelLabel { get; set; } = string.Empty;
+        public PriorityLevel PriorityLevel { get; set; }
 
         public string StatusLabel { get; set; } = string.Empty;
-
-        public DateTime CreatedAt { get; set; }
     }
 }

@@ -1158,7 +1158,12 @@ namespace FixTrack.Controllers
 
             ViewBag.MaintenanceWorkers = maintenanceWorkers
                 .Where(worker => worker.IsActive)
-                .OrderBy(worker => worker.FullName)
+                .OrderBy(worker =>
+                    worker.FullName.EndsWith("One", StringComparison.OrdinalIgnoreCase) ? 1 :
+                    worker.FullName.EndsWith("Two", StringComparison.OrdinalIgnoreCase) ? 2 :
+                    worker.FullName.EndsWith("Three", StringComparison.OrdinalIgnoreCase) ? 3 :
+                    4)
+                .ThenBy(worker => worker.FullName)
                 .ToList();
 
             var duplicateCandidates = await _context.Reports
