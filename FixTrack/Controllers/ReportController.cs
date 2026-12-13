@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-
 using System.Security.Cryptography;
 
 namespace FixTrack.Controllers
@@ -53,9 +52,7 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             var reports = await _context.Reports
                 .AsNoTracking()
@@ -78,9 +75,7 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             var report = await _context.Reports
                 .AsNoTracking()
@@ -94,9 +89,7 @@ namespace FixTrack.Controllers
                     r.ResidentId == user.Id);
 
             if (report == null)
-            {
                 return NotFound();
-            }
 
             return View(report);
         }
@@ -111,9 +104,7 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             var report = await _context.Reports
                 .Include(r => r.Photos)
@@ -122,9 +113,7 @@ namespace FixTrack.Controllers
                     r.ResidentId == user.Id);
 
             if (report == null)
-            {
                 return NotFound();
-            }
 
             if (report.Status != ReportStatus.Submitted)
             {
@@ -165,9 +154,7 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             var report = await _context.Reports
                 .Include(r => r.Photos)
@@ -177,9 +164,7 @@ namespace FixTrack.Controllers
                     r.ResidentId == user.Id);
 
             if (report == null)
-            {
                 return NotFound();
-            }
 
             if (report.Status != ReportStatus.Submitted)
             {
@@ -190,14 +175,25 @@ namespace FixTrack.Controllers
             }
 
             // Validate category
-            var categoryExists = await _context.Categories
-                .AnyAsync(c => c.Id == model.CategoryId && c.IsActive);
-
-            if (!categoryExists)
+            if (!model.CategoryId.HasValue)
             {
                 ModelState.AddModelError(
                     nameof(model.CategoryId),
-                    "Please select a valid concern category.");
+                    "Please select a concern category.");
+            }
+            else
+            {
+                var categoryExists = await _context.Categories
+                    .AnyAsync(c =>
+                        c.Id == model.CategoryId.Value &&
+                        c.IsActive);
+
+                if (!categoryExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.CategoryId),
+                        "Please select a valid concern category.");
+                }
             }
 
             // Validate Purok / Zone
@@ -212,12 +208,13 @@ namespace FixTrack.Controllers
                 {
                     ModelState.AddModelError(
                         nameof(model.PurokZoneId),
-                        "Please select a valid Purok/Zone.");
+                        "Please select a valid Purok / Zone.");
                 }
             }
 
             // Validate hazard level
-            if (!Enum.IsDefined(typeof(HazardLevel), model.HazardLevel))
+            if (!model.HazardLevel.HasValue ||
+                !Enum.IsDefined(typeof(HazardLevel), model.HazardLevel.Value))
             {
                 ModelState.AddModelError(
                     nameof(model.HazardLevel),
@@ -301,8 +298,9 @@ namespace FixTrack.Controllers
             var now = DateTime.UtcNow;
 
             // Update report information
-            report.CategoryId = model.CategoryId;
-            report.HazardLevel = model.HazardLevel;
+            // ModelState has already confirmed these values are valid.
+            report.CategoryId = model.CategoryId.Value;
+            report.HazardLevel = model.HazardLevel.Value;
             report.PurokZoneId = model.PurokZoneId;
             report.LandmarkOrStreet = model.LandmarkOrStreet.Trim();
             report.Latitude = model.Latitude;
@@ -386,10 +384,10 @@ namespace FixTrack.Controllers
                     changes.Add("Hazard level updated.");
 
                 if (oldPurokZoneId != report.PurokZoneId)
-                    changes.Add("Purok/Zone updated.");
+                    changes.Add("Purok / Zone updated.");
 
                 if (oldLandmark != report.LandmarkOrStreet)
-                    changes.Add("Street/Landmark updated.");
+                    changes.Add("Street / Landmark updated.");
 
                 if (oldDescription != report.Description)
                     changes.Add("Description updated.");
@@ -471,9 +469,7 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             var report = await _context.Reports
                 .FirstOrDefaultAsync(r =>
@@ -481,9 +477,7 @@ namespace FixTrack.Controllers
                     r.ResidentId == user.Id);
 
             if (report == null)
-            {
                 return NotFound();
-            }
 
             if (report.Status != ReportStatus.Submitted)
             {
@@ -543,21 +537,28 @@ namespace FixTrack.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null || !user.IsActive)
-            {
                 return Forbid();
-            }
 
             // Validate category
-            var categoryExists = await _context.Categories
-                .AnyAsync(c =>
-                    c.Id == model.CategoryId &&
-                    c.IsActive);
-
-            if (!categoryExists)
+            if (!model.CategoryId.HasValue)
             {
                 ModelState.AddModelError(
                     nameof(model.CategoryId),
-                    "Please select a valid concern category.");
+                    "Please select a concern category.");
+            }
+            else
+            {
+                var categoryExists = await _context.Categories
+                    .AnyAsync(c =>
+                        c.Id == model.CategoryId.Value &&
+                        c.IsActive);
+
+                if (!categoryExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.CategoryId),
+                        "Please select a valid concern category.");
+                }
             }
 
             // Validate Purok / Zone
@@ -572,12 +573,13 @@ namespace FixTrack.Controllers
                 {
                     ModelState.AddModelError(
                         nameof(model.PurokZoneId),
-                        "Please select a valid Purok/Zone.");
+                        "Please select a valid Purok / Zone.");
                 }
             }
 
             // Validate hazard level
-            if (!Enum.IsDefined(typeof(HazardLevel), model.HazardLevel))
+            if (!model.HazardLevel.HasValue ||
+                !Enum.IsDefined(typeof(HazardLevel), model.HazardLevel.Value))
             {
                 ModelState.AddModelError(
                     nameof(model.HazardLevel),
@@ -638,11 +640,11 @@ namespace FixTrack.Controllers
 
                 ResidentId = user.Id,
 
-                CategoryId = model.CategoryId,
+                CategoryId = model.CategoryId.Value,
 
                 PurokZoneId = model.PurokZoneId,
 
-                HazardLevel = model.HazardLevel,
+                HazardLevel = model.HazardLevel.Value,
 
                 LandmarkOrStreet = model.LandmarkOrStreet.Trim(),
 
@@ -766,10 +768,15 @@ namespace FixTrack.Controllers
 
         private void ValidateCoordinates(CreateReportViewModel model)
         {
+            // Remove the separate Latitude and Longitude validation errors.
+            // The map location is validated as one combined field instead.
+            ModelState.Remove(nameof(model.Latitude));
+            ModelState.Remove(nameof(model.Longitude));
+
             if (!model.Latitude.HasValue || !model.Longitude.HasValue)
             {
                 ModelState.AddModelError(
-                    nameof(model.Latitude),
+                    "MapLocation",
                     "Please pin the location of the concern on the map.");
 
                 return;
@@ -781,8 +788,8 @@ namespace FixTrack.Controllers
                 model.Longitude.Value > 180)
             {
                 ModelState.AddModelError(
-                    nameof(model.Latitude),
-                    "The selected map coordinates are invalid.");
+                    "MapLocation",
+                    "The selected map location is invalid.");
             }
         }
 
@@ -847,9 +854,7 @@ namespace FixTrack.Controllers
                 .ToLowerInvariant();
 
             if (!AllowedExtensions.Contains(extension))
-            {
                 return false;
-            }
 
             var expectedContentType = GetImageContentType(extension);
 

@@ -137,12 +137,9 @@
                            type="hidden"
                            id="Longitude" />
 
-                    <span asp-validation-for="Latitude"
-                          class="text-danger small d-block mt-2">
-                    </span>
-
-                    <span asp-validation-for="Longitude"
-                          class="text-danger small d-block">
+                    <!-- One combined validation message for the map location -->
+                    <span class="text-danger small d-block mt-2">
+                        @Html.ValidationMessage("MapLocation")
                     </span>
 
                     <div class="location-coordinate-panel mt-3">
