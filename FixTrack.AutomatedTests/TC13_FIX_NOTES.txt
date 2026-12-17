@@ -1,0 +1,14 @@
+TC13 correction
+
+The previous test navigated to the first report on the official dashboard and
+assumed it would still be eligible for initial review. That report can already
+be in another workflow status, in which case FixTrack correctly hides the
+Start Review form and review-decision forms.
+
+TC13 now creates a fresh resident report, logs in as an official, opens that
+specific report, activates the Actions tab, and verifies the Start Review form.
+This keeps the test deterministic and tests the actual Submitted -> UnderReview
+entry point without weakening the application workflow.
+
+The other 24 test cases and shared test helpers are unchanged from the previous
+24/25 package.
